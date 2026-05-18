@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>숫자게임 - 초등 저학년 연산 게임</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+      background: linear-gradient(180deg, #f4f8ff 0%, #fff7df 100%);
+      color: #24324a;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 90px;
+    }
+
+    header {
+      text-align: center;
+      padding: 18px 12px 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: #5a6984;
+      font-size: 1rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #e2e9f7;
+      border-radius: 24px;
+      padding: 18px;
+      margin: 14px 0;
+      box-shadow: 0 10px 24px rgba(50, 90, 150, 0.12);
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .status-box {
+      background: #f7faff;
+      border: 1px solid #dfe8fb;
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .status-label {
+      display: block;
+      font-size: 0.85rem;
+      color: #6b7890;
+      margin-bottom: 4px;
+    }
+
+    .status-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #1f4f9a;
+    }
+
+    .section-title {
+      font-weight: 800;
+      margin: 8px 0 10px;
+      font-size: 1.08rem;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 54px;
+      color: #26334d;
+      background: #eef4ff;
+      box-shadow: 0 4px 0 #c9d7f2;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.2s;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #c9d7f2;
+    }
+
+    button.selected {
+      background: #ffd86b;
+      box-shadow: 0 4px 0 #d5a51d;
+      color: #4b3500;
+    }
+
+    .primary {
+      background: #4d8cff;
+      color: white;
+      box-shadow: 0 4px 0 #2360c8;
+    }
+
+    .success {
+      background: #53c27b;
+      color: white;
+      box-shadow: 0 4px 0 #2d9353;
+    }
+
+    .danger {
+      background: #ff7c7c;
+      color: white;
+      box-shadow: 0 4px 0 #c94b4b;
+    }
+
+    .soft {
+      background: #fff3bf;
+      box-shadow: 0 4px 0 #dfc35a;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .problem-area {
+      text-align: center;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #edf4ff;
+      color: #315eab;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .problem {
+      font-size: clamp(2.6rem, 13vw, 5.6rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin: 16px 0 18px;
+      color: #17233d;
+    }
+
+    .answer-input {
+      width: 100%;
+      max-width: 360px;
+      font-size: 2rem;
+      text-align: center;
+      padding: 16px;
+      border-radius: 20px;
+      border: 3px solid #b9c9e8;
+      outline: none;
+      font-weight: 800;
+      color: #1c2b45;
+      background: #ffffff;
+    }
+
+    .answer-input:focus {
+      border-color: #4d8cff;
+      box-shadow: 0 0 0 4px rgba(77, 140, 255, 0.16);
+    }
+
+    .message {
+      min-height: 58px;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #f7faff;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      text-align: left;
+      border: 1px solid #e0e8f7;
+      white-space: pre-line;
+    }
+
+    .message.correct {
+      background: #eafff0;
+      border-color: #b6efc8;
+      color: #17643a;
+    }
+
+    .message.wrong {
+      background: #fff0f0;
+      border-color: #ffc5c5;
+      color: #8a2626;
+    }
+
+    .message.info {
+      background: #fff8df;
+      border-color: #f4d76d;
+      color: #5d4700;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .keypad button {
+      font-size: 1.25rem;
+      min-height: 56px;
+      background: #ffffff;
+      border: 1px solid #dce6f7;
+    }
+
+    .wide {
+      grid-column: span 2;
+    }
+
+    .history-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #4f5e78;
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .small-text {
+      color: #6b7890;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .save-status {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #67748a;
+      margin-top: 8px;
+    }
+
+    footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.95);
+      border-top: 1px solid #dbe5f5;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: #59677e;
+      z-index: 10;
+    }
+
+    @media (max-width: 430px) {
+      .app {
+        padding: 12px;
+        padding-bottom: 88px;
+      }
+
+      h1 {
+        font-size: 1.75rem;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 20px;
+      }
+
+      .level-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .button-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .action-row {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        min-height: 58px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🎵 숫자게임</h1>
+      <div class="subtitle">덧셈 · 뺄셈 · 곱셈 · 나눗셈을 게임처럼 연습해요</div>
+    </header>
+
+    <section class="card">
+      <div class="status-grid">
+        <div class="status-box">
+          <span class="status-label">내 별코인</span>
+          <span class="status-value" id="coinView">0</span>
+        </div>
+        <div class="status-box">
+          <span class="status-label">연속 정답</span>
+          <span class="status-value" id="streakView">0</span>
+        </div>
+        <div class="status-box">
+          <span class="status-label">맞힌 문제</span>
+          <span class="status-value" id="correctView">0</span>
+        </div>
+        <div class="status-box">
+          <span class="status-label">최고 연속</span>
+          <span class="status-value" id="bestStreakView">0</span>
+        </div>
+      </div>
+      <div class="save-status" id="saveStatus">저장 준비 완료</div>
+    </section>
+
+    <section id="startScreen" class="card">
+      <div class="section-title">1. 연산을 골라요</div>
+      <div class="button-grid" id="operationButtons">
+        <button data-op="add" class="selected">➕ 덧셈</button>
+        <button data-op="sub">➖ 뺄셈</button>
+        <button data-op="mul">✖️ 곱셈</button>
+        <button data-op="div">➗ 나눗셈</button>
+      </div>
+
+      <div class="section-title" style="margin-top:18px;">2. 단계를 골라요</div>
+      <div class="level-grid" id="levelButtons">
+        <button data-level="1" class="selected">1단계</button>
+        <button data-level="2">2단계</button>
+        <button data-level="3">3단계</button>
+        <button data-level="4">4단계</button>
+      </div>
+
+      <div class="message info" id="levelInfo">
+        덧셈 1단계: 10 이하의 쉬운 덧셈부터 시작해요.
+      </div>
+
+      <button class="primary" id="startBtn" style="width:100%; margin-top:14px;">🚀 시작하기</button>
+
+      <p class="small-text">
+        별코인은 게임 안에서만 쓰는 보상입니다. 실제 돈이 아니며, 연산 연습을 즐겁게 하기 위한 점수입니다.
+      </p>
+    </section>
+
+    <section id="gameScreen" class="card hidden">
+      <div class="problem-area">
+        <div class="stage-badge" id="stageBadge">덧셈 1단계</div>
+        <div class="problem" id="problemText">1 + 1</div>
+
+        <input
+          id="answerInput"
+          class="answer-input"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="답 입력"
+          aria-label="정답 입력"
+        />
+
+        <div class="keypad" id="keypad">
+          <button data-key="1">1</button>
+          <button data-key="2">2</button>
+          <button data-key="3">3</button>
+          <button data-key="4">4</button>
+          <button data-key="5">5</button>
+          <button data-key="6">6</button>
+          <button data-key="7">7</button>
+          <button data-key="8">8</button>
+          <button data-key="9">9</button>
+          <button data-key="clear">지우기</button>
+          <button data-key="0">0</button>
+          <button data-key="back">⌫</button>
+        </div>
+
+        <div id="feedback" class="message">답을 입력하고 확인을 눌러요.</div>
+
+        <div class="action-row">
+          <button class="success" id="checkBtn">✅ 정답 확인</button>
+          <button class="soft" id="hintBtn">💡 힌트</button>
+          <button class="primary hidden" id="nextBtn">➡️ 다음 문제</button>
+          <button id="changeBtn">🔁 단계 바꾸기</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">최근 기록</div>
+      <ol class="history-list" id="historyList">
+        <li>아직 기록이 없어요.</li>
+      </ol>
+      <button class="danger" id="resetBtn" style="width:100%; margin-top:12px;">🧹 기록 초기화</button>
+    </section>
+  </div>
+
+  <footer>
+    © 2026 강창원. All rights reserved.
+  </footer>
+
+  <script>
+    /*
+      숫자게임 설정 위치
+      - 보상을 바꾸고 싶으면 getBaseReward() 함수를 수정하세요.
+      - 문제 난이도를 바꾸고 싶으면 makeProblem() 함수를 수정하세요.
+    */
+
+    const STORAGE_KEY = "numberGame_2026_KangChangwon_v1";
+
+    const operationNames = {
+      add: "덧셈",
+      sub: "뺄셈",
+      mul: "곱셈",
+      div: "나눗셈"
+    };
+
+    const operationSymbols = {
+      add: "+",
+      sub: "-",
+      mul: "×",
+      div: "÷"
+    };
+
+    const levelDescriptions = {
+      add: [
+        "덧셈 1단계: 10 이하의 쉬운 덧셈부터 시작해요.",
+        "덧셈 2단계: 두 자리 수와 한 자리 수를 더해요.",
+        "덧셈 3단계: 두 자리 수끼리 더해요.",
+        "덧셈 4단계: 조금 큰 수의 덧셈에 도전해요."
+      ],
+      sub: [
+        "뺄셈 1단계: 10 이하의 쉬운 뺄셈부터 시작해요.",
+        "뺄셈 2단계: 20 이하의 수에서 빼요.",
+        "뺄셈 3단계: 두 자리 수에서 한 자리 수를 빼요.",
+        "뺄셈 4단계: 두 자리 수끼리 빼요."
+      ],
+      mul: [
+        "곱셈 1단계: 2, 3, 4, 5단 곱셈을 연습해요.",
+        "곱셈 2단계: 6, 7, 8, 9단 곱셈을 연습해요.",
+        "곱셈 3단계: 구구단 전체를 섞어서 연습해요.",
+        "곱셈 4단계: 두 자리 수와 한 자리 수를 곱해요."
+      ],
+      div: [
+        "나눗셈 1단계: 2, 3, 4, 5로 나누는 쉬운 나눗셈이에요.",
+        "나눗셈 2단계: 구구단을 이용한 나눗셈이에요.",
+        "나눗셈 3단계: 두 자리 수를 한 자리 수로 나누어요.",
+        "나눗셈 4단계: 조금 큰 나눗셈에 도전해요."
+      ]
+    };
+
+    let state = {
+      coins: 0,
+      correct: 0,
+      wrong: 0,
+      streak: 0,
+      bestStreak: 0,
+      selectedOp: "add",
+      selectedLevel: 1,
+      history: []
+    };
+
+    let currentProblem = null;
+
+    const coinView = document.getElementById("coinView");
+    const streakView = document.getElementById("streakView");
+    const correctView = document.getElementById("correctView");
+    const bestStreakView = document.getElementById("bestStreakView");
+    const saveStatus = document.getElementById("saveStatus");
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const operationButtons = document.getElementById("operationButtons");
+    const levelButtons = document.getElementById("levelButtons");
+    const levelInfo = document.getElementById("levelInfo");
+    const startBtn = document.getElementById("startBtn");
+
+    const stageBadge = document.getElementById("stageBadge");
+    const problemText = document.getElementById("problemText");
+    const answerInput = document.getElementById("answerInput");
+    const feedback = document.getElementById("feedback");
+    const checkBtn = document.getElementById("checkBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const changeBtn = document.getElementById("changeBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const historyList = document.getElementById("historyList");
+    const keypad = document.getElementById("keypad");
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function safeLoad() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const data = JSON.parse(saved);
+
+        state = {
+          coins: Number(data.coins) || 0,
+          correct: Number(data.correct) || 0,
+          wrong: Number(data.wrong) || 0,
+          streak: Number(data.streak) || 0,
+          bestStreak: Number(data.bestStreak) || 0,
+          selectedOp: data.selectedOp || "add",
+          selectedLevel: Number(data.selectedLevel) || 1,
+          history: Array.isArray(data.history) ? data.history.slice(0, 10) : []
+        };
+
+        saveStatus.textContent = "이전 기록을 불러왔어요.";
+      } catch (error) {
+        saveStatus.textContent = "저장 기록을 불러오지 못했지만 게임은 할 수 있어요.";
+      }
+    }
+
+    function safeSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveStatus.textContent = "자동 저장 완료";
+      } catch (error) {
+        saveStatus.textContent = "저장 공간 문제로 자동 저장이 되지 않았어요.";
+      }
+    }
+
+    function updateStatus() {
+      coinView.textContent = state.coins;
+      streakView.textContent = state.streak;
+      correctView.textContent = state.correct;
+      bestStreakView.textContent = state.bestStreak;
+
+      updateSelectedButtons();
+      updateLevelInfo();
+      updateHistory();
+    }
+
+    function updateSelectedButtons() {
+      operationButtons.querySelectorAll("button").forEach(function(button) {
+        button.classList.toggle("selected", button.dataset.op === state.selectedOp);
+      });
+
+      levelButtons.querySelectorAll("button").forEach(function(button) {
+        button.classList.toggle("selected", Number(button.dataset.level) === state.selectedLevel);
+      });
+    }
+
+    function updateLevelInfo() {
+      const op = state.selectedOp;
+      const levelIndex = state.selectedLevel - 1;
+      levelInfo.textContent = levelDescriptions[op][levelIndex];
+    }
+
+    function updateHistory() {
+      historyList.innerHTML = "";
+
+      if (!state.history || state.history.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "아직 기록이 없어요.";
+        historyList.appendChild(li);
+        return;
+      }
+
+      state.history.forEach(function(item) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        historyList.appendChild(li);
+      });
+    }
+
+    function getBaseReward(op, level) {
+      const base = {
+        add: 10,
+        sub: 12,
+        mul: 16,
+        div: 20
+      };
+
+      return base[op] + level * 5;
+    }
+
+    function getStreakBonus(nextStreak) {
+      if (nextStreak > 0 && nextStreak % 5 === 0) {
+        return 20;
+      }
+
+      return 0;
+    }
+
+    function makeProblem(op, level) {
+      let a = 0;
+      let b = 0;
+      let answer = 0;
+
+      if (op === "add") {
+        if (level === 1) {
+          a = randomInt(1, 9);
+          b = randomInt(1, 10 - a);
+        } else if (level === 2) {
+          a = randomInt(10, 49);
+          b = randomInt(1, 9);
+        } else if (level === 3) {
+          a = randomInt(10, 69);
+          b = randomInt(10, 69);
+        } else {
+          a = randomInt(100, 399);
+          b = randomInt(10, 99);
+        }
+        answer = a + b;
+      }
+
+      if (op === "sub") {
+        if (level === 1) {
+          a = randomInt(2, 10);
+          b = randomInt(1, a);
+        } else if (level === 2) {
+          a = randomInt(10, 20);
+          b = randomInt(1, 9);
+        } else if (level === 3) {
+          a = randomInt(21, 99);
+          b = randomInt(1, 9);
+        } else {
+          a = randomInt(30, 99);
+          b = randomInt(10, a);
+        }
+        answer = a - b;
+      }
+
+      if (op === "mul") {
+        if (level === 1) {
+          a = randomInt(2, 5);
+          b = randomInt(1, 9);
+        } else if (level === 2) {
+          a = randomInt(6, 9);
+          b = randomInt(1, 9);
+        } else if (level === 3) {
+          a = randomInt(2, 9);
+          b = randomInt(2, 9);
+        } else {
+          a = randomInt(10, 19);
+          b = randomInt(2, 9);
+        }
+        answer = a * b;
+      }
+
+      if (op === "div") {
+        let divisor = 2;
+        let quotient = 1;
+
+        if (level === 1) {
+          divisor = randomInt(2, 5);
+          quotient = randomInt(1, 9);
+        } else if (level === 2) {
+          divisor = randomInt(2, 9);
+          quotient = randomInt(2, 9);
+        } else if (level === 3) {
+          divisor = randomInt(2, 9);
+          quotient = randomInt(5, 12);
+        } else {
+          divisor = randomInt(2, 9);
+          quotient = randomInt(10, 25);
+        }
+
+        a = divisor * quotient;
+        b = divisor;
+        answer = quotient;
+      }
+
+      return {
+        a: a,
+        b: b,
+        op: op,
+        level: level,
+        answer: answer,
+        attempts: 0,
+        solved: false,
+        reward: getBaseReward(op, level)
+      };
+    }
+
+    function showProblem() {
+      currentProblem = makeProblem(state.selectedOp, state.selectedLevel);
+
+      const opName = operationNames[currentProblem.op];
+      const symbol = operationSymbols[currentProblem.op];
+
+      stageBadge.textContent = opName + " " + currentProblem.level + "단계 · 기본 보상 " + currentProblem.reward + "코인";
+      problemText.textContent = currentProblem.a + " " + symbol + " " + currentProblem.b + " = ?";
+      answerInput.value = "";
+
+      feedback.className = "message";
+      feedback.textContent = "답을 입력하고 정답 확인을 눌러요.\n맞히면 별코인을 받아요.";
+
+      checkBtn.classList.remove("hidden");
+      hintBtn.classList.remove("hidden");
+      nextBtn.classList.add("hidden");
+
+      setTimeout(function() {
+        answerInput.focus();
+      }, 50);
+    }
+
+    function getHint(problem) {
+      const a = problem.a;
+      const b = problem.b;
+      const op = problem.op;
+
+      if (op === "add") {
+        return "힌트: 큰 수를 먼저 생각하고, 작은 수만큼 더 세어 보세요.\n예: " + a + "에서 " + b + "만큼 앞으로 가요.";
+      }
+
+      if (op === "sub") {
+        return "힌트: " + a + "에서 " + b + "만큼 뒤로 가 보세요.\n또는 " + b + "에 무엇을 더하면 " + a + "가 되는지 생각해요.";
+      }
+
+      if (op === "mul") {
+        return "힌트: 곱셈은 같은 수를 여러 번 더하는 거예요.\n" + a + "를 " + b + "번 더한다고 생각해 보세요.";
+      }
+
+      if (op === "div") {
+        return "힌트: 나눗셈은 똑같이 나누는 거예요.\n" + a + "를 " + b + "개씩 묶으면 몇 묶음인지 생각해요.";
+      }
+
+      return "천천히 다시 생각해 보세요.";
+    }
+
+    function getExplanation(problem) {
+      const a = problem.a;
+      const b = problem.b;
+      const ans = problem.answer;
+      const op = problem.op;
+
+      if (op === "add") {
+        return a + "에 " + b + "를 더하면 " + ans + "가 돼요.";
+      }
+
+      if (op === "sub") {
+        return a + "에서 " + b + "를 빼면 " + ans + "가 남아요.";
+      }
+
+      if (op === "mul") {
+        return a + " × " + b + "는 " + a + "를 " + b + "번 더한 값이라서 " + ans + "예요.";
+      }
+
+      if (op === "div") {
+        return a + "를 " + b + "개씩 나누면 " + ans + "묶음이 돼요.";
+      }
+
+      return "";
+    }
+
+    function normalizeAnswer(value) {
+      return String(value).trim().replace(/[０-９]/g, function(ch) {
+        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+      });
+    }
+
+    function checkAnswer() {
+      if (!currentProblem) {
+        return;
+      }
+
+      if (currentProblem.solved) {
+        feedback.className = "message info";
+        feedback.textContent = "이미 맞힌 문제예요. 다음 문제로 넘어가요.";
+        return;
+      }
+
+      const raw = normalizeAnswer(answerInput.value);
+
+      if (raw === "") {
+        feedback.className = "message info";
+        feedback.textContent = "답을 먼저 입력해 주세요.";
+        answerInput.focus();
+        return;
+      }
+
+      if (!/^-?\d+$/.test(raw)) {
+        feedback.className = "message info";
+        feedback.textContent = "숫자만 입력해 주세요. 예: 12";
+        answerInput.focus();
+        return;
+      }
+
+      const userAnswer = Number(raw);
+
+      if (!Number.isSafeInteger(userAnswer)) {
+        feedback.className = "message info";
+        feedback.textContent = "입력한 숫자가 너무 커요. 다시 입력해 주세요.";
+        answerInput.focus();
+        return;
+      }
+
+      if (userAnswer === currentProblem.answer) {
+        currentProblem.solved = true;
+
+        const nextStreak = state.streak + 1;
+        const streakBonus = getStreakBonus(nextStreak);
+        const totalReward = currentProblem.reward + streakBonus;
+
+        state.coins += totalReward;
+        state.correct += 1;
+        state.streak = nextStreak;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+
+        const record = "정답: " + currentProblem.a + " " + operationSymbols[currentProblem.op] + " " + currentProblem.b + " = " + currentProblem.answer + " / +" + totalReward + "코인";
+        state.history.unshift(record);
+        state.history = state.history.slice(0, 10);
+
+        feedback.className = "message correct";
+        feedback.textContent =
+          "정답이에요! 참 잘했어요 🎉\n" +
+          getExplanation(currentProblem) + "\n" +
+          "기본 보상 +" + currentProblem.reward + "코인" +
+          (streakBonus > 0 ? "\n5연속 정답 보너스 +" + streakBonus + "코인" : "") +
+          "\n총 +" + totalReward + "코인을 받았어요.";
+
+        checkBtn.classList.add("hidden");
+        hintBtn.classList.add("hidden");
+        nextBtn.classList.remove("hidden");
+
+        safeSave();
+        updateStatus();
+      } else {
+        currentProblem.attempts += 1;
+        state.wrong += 1;
+        state.streak = 0;
+
+        feedback.className = "message wrong";
+        feedback.textContent =
+          "아쉬워요. 다시 해볼 수 있어요 🌱\n" +
+          "입력한 답: " + userAnswer + "\n" +
+          getHint(currentProblem);
+
+        safeSave();
+        updateStatus();
+        answerInput.select();
+      }
+    }
+
+    function showHint() {
+      if (!currentProblem) {
+        return;
+      }
+
+      feedback.className = "message info";
+      feedback.textContent = getHint(currentProblem);
+      answerInput.focus();
+    }
+
+    function startGame() {
+      startScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      showProblem();
+    }
+
+    function changeStage() {
+      gameScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      feedback.className = "message";
+      feedback.textContent = "답을 입력하고 확인을 눌러요.";
+      answerInput.value = "";
+    }
+
+    function resetAll() {
+      const ok = confirm("정말 기록을 모두 지울까요?\n별코인, 정답 수, 최근 기록이 초기화됩니다.");
+
+      if (!ok) {
+        return;
+      }
+
+      state.coins = 0;
+      state.correct = 0;
+      state.wrong = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.history = [];
+
+      safeSave();
+      updateStatus();
+
+      feedback.className = "message info";
+      feedback.textContent = "기록을 초기화했어요.";
+    }
+
+    operationButtons.addEventListener("click", function(event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      state.selectedOp = button.dataset.op;
+      safeSave();
+      updateStatus();
+    });
+
+    levelButtons.addEventListener("click", function(event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      state.selectedLevel = Number(button.dataset.level);
+      safeSave();
+      updateStatus();
+    });
+
+    startBtn.addEventListener("click", startGame);
+    checkBtn.addEventListener("click", checkAnswer);
+    hintBtn.addEventListener("click", showHint);
+    nextBtn.addEventListener("click", showProblem);
+    changeBtn.addEventListener("click", changeStage);
+    resetBtn.addEventListener("click", resetAll);
+
+    answerInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    answerInput.addEventListener("input", function() {
+      const cleaned = normalizeAnswer(answerInput.value).replace(/[^\d-]/g, "");
+      if (answerInput.value !== cleaned) {
+        answerInput.value = cleaned;
+      }
+    });
+
+    keypad.addEventListener("click", function(event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      const key = button.dataset.key;
+
+      if (key === "clear") {
+        answerInput.value = "";
+      } else if (key === "back") {
+        answerInput.value = answerInput.value.slice(0, -1);
+      } else {
+        answerInput.value += key;
+      }
+
+      answerInput.focus();
+    });
+
+    function runSelfCheck() {
+      try {
+        const ops = ["add", "sub", "mul", "div"];
+
+        for (let i = 0; i < 200; i++) {
+          const op = ops[randomInt(0, ops.length - 1)];
+          const level = randomInt(1, 4);
+          const p = makeProblem(op, level);
+
+          if (!Number.isInteger(p.answer)) {
+            throw new Error("정답이 정수가 아닙니다.");
+          }
+
+          if (p.op === "sub" && p.answer < 0) {
+            throw new Error("뺄셈 정답이 음수입니다.");
+          }
+
+          if (p.op === "div" && p.a % p.b !== 0) {
+            throw new Error("나눗셈이 나누어떨어지지 않습니다.");
+          }
+
+          if (p.reward <= 0) {
+            throw new Error("보상이 0 이하입니다.");
+          }
+        }
+
+        console.log("숫자게임 자기검수 통과: 문제 생성, 정답, 보상 기본 점검 완료");
+      } catch (error) {
+        console.error("숫자게임 자기검수 오류:", error);
+        saveStatus.textContent = "자기검수 중 오류가 발견되었습니다. 코드를 확인해 주세요.";
+      }
+    }
+
+    safeLoad();
+    updateStatus();
+    runSelfCheck();
+  </script>
+</body>
+</html>
